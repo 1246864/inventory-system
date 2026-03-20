@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>
+            <i class="fas fa-arrow-circle-up me-2"></i>出库管理
+        </h2>
+    </div>
+</div>
+
+<!-- 新增出库表单 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-plus-circle me-2"></i>新增出库单
+    </div>
+    <div class="card-body">
+        <form action="/outbound/add" method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">选择商品 <span class="text-danger">*</span></label>
+                    <select class="form-select" name="product_id" required>
+                        <option value="">请选择商品</option>
+                        {% for product in products %}
+                            <option value="{{ product.id }}">{{ product.name }} (当前库存: {{ product.stock }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">出库数量 <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="quantity" min="1" required placeholder="请输入出库数量">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">出库单价 <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="unit_price" step="0.01" min="0" required placeholder="0.00">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">备注</label>
+                    <input type="text" class="form-control" name="remark" placeholder="可选填出库说明">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-check-circle me-2"></i>确认出库
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo me-2"></i>重置表单
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 时间筛选 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-filter me-2"></i>出库记录筛选
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/outbound">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">开始日期</label>
+                    <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">结束日期</label>
+                    <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search me-2"></i>查询
+                    </button>
+                    <a href="/outbound" class="btn btn-secondary">
+                        <i class="fas fa-redo me-2"></i>重置
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 出库历史记录 -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-list me-2"></i>出库历史记录
+        </div>
+        <span class="badge bg-danger">{{ records|length }} 条记录</span>
+    </div>
+    <div class="card-body">
+        {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-box me-2"></i>商品名称</th>
+                            <th><i class="fas fa-minus-circle me-2"></i>出库数量</th>
+                            <th><i class="fas fa-tag me-2"></i>单价</th>
+                            <th><i class="fas fa-yen-sign me-2"></i>总金额</th>
+                            <th><i class="fas fa-comment me-2"></i>备注</th>
+                            <th><i class="fas fa-clock me-2"></i>出库时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td>{{ record.id }}</td>
+                                <td><strong>{{ record.product_name }}</strong></td>
+                                <td>
+                                    <span class="badge badge-outbound">
+                                        <i class="fas fa-minus me-1"></i>{{ record.quantity }}
+                                    </span>
+                                </td>
+                                <td>¥{{ record.unit_price }}</td>
+                                <td><strong class="text-danger">¥{{ record.total_amount }}</strong></td>
+                                <td>{{ record.remark or '-' }}</td>
+                                <td><small class="text-muted">{{ record.created_at }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <p class="mb-0 text-muted">暂无出库记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>
+            <i class="fas fa-boxes me-2"></i>商品管理
+        </h2>
+    </div>
+</div>
+
+<!-- 添加商品表单 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-plus-circle me-2"></i>添加新商品
+    </div>
+    <div class="card-body">
+        <form action="/products/add" method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">商品名称 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="name" required placeholder="请输入商品名称">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">规格型号</label>
+                    <input type="text" class="form-control" name="spec" placeholder="如: 500ml、红色等">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">单位</label>
+                    <input type="text" class="form-control" name="unit" placeholder="如: 个、件、箱">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">成本价 <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="cost_price" step="0.01" min="0" required placeholder="0.00">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">售价 <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="sell_price" step="0.01" min="0" required placeholder="0.00">
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">备注</label>
+                    <textarea class="form-control" name="remark" rows="2" placeholder="商品说明或其他信息"></textarea>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>添加商品
+                    </button>
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo me-2"></i>重置表单
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 商品列表 -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-list me-2"></i>商品列表
+        </div>
+        <span class="badge bg-primary">{{ products|length }} 个商品</span>
+    </div>
+    <div class="card-body">
+        {% if products %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-box me-2"></i>商品名称</th>
+                            <th><i class="fas fa-info-circle me-2"></i>规格</th>
+                            <th><i class="fas fa-cube me-2"></i>单位</th>
+                            <th><i class="fas fa-tag me-2"></i>成本价</th>
+                            <th><i class="fas fa-dollar-sign me-2"></i>售价</th>
+                            <th><i class="fas fa-warehouse me-2"></i>库存</th>
+                            <th><i class="fas fa-comment me-2"></i>备注</th>
+                            <th width="180"><i class="fas fa-cog me-2"></i>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td>{{ product.id }}</td>
+                                <td><strong>{{ product.name }}</strong></td>
+                                <td>{{ product.spec or '-' }}</td>
+                                <td>{{ product.unit or '-' }}</td>
+                                <td>¥{{ product.cost_price }}</td>
+                                <td>¥{{ product.sell_price }}</td>
+                                <td>
+                                    <span class="badge {% if product.stock == 0 %}bg-danger{% elif product.stock < 10 %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ product.stock }}
+                                    </span>
+                                </td>
+                                <td>{{ product.remark or '-' }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-info text-white" onclick="editProduct({{ product.id }}, '{{ product.name }}', '{{ product.spec }}', '{{ product.unit }}', {{ product.cost_price }}, {{ product.sell_price }}, '{{ product.remark }}')">
+                                        <i class="fas fa-edit me-1"></i>编辑
+                                    </button>
+                                    <form method="POST" action="/products/delete/{{ product.id }}" style="display: inline;" onsubmit="return confirm('确定要删除商品「{{ product.name }}」吗？');">
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash me-1"></i>删除
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                <p class="mb-0 text-muted">暂无商品，请先添加商品</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 编辑商品模态框 -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit me-2"></i>编辑商品
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" method="POST">
+                    <input type="hidden" name="product_id" id="edit_product_id">
+                    <div class="mb-3">
+                        <label class="form-label">商品名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" id="edit_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">规格型号</label>
+                        <input type="text" class="form-control" name="spec" id="edit_spec">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">单位</label>
+                        <input type="text" class="form-control" name="unit" id="edit_unit">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">成本价 <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="cost_price" id="edit_cost_price" step="0.01" min="0" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">售价 <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="sell_price" id="edit_sell_price" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">备注</label>
+                        <textarea class="form-control" name="remark" id="edit_remark" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="submitEdit()">
+                    <i class="fas fa-save me-2"></i>保存修改
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let editModal;
+
+function editProduct(id, name, spec, unit, costPrice, sellPrice, remark) {
+    document.getElementById('edit_product_id').value = id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_spec').value = spec || '';
+    document.getElementById('edit_unit').value = unit || '';
+    document.getElementById('edit_cost_price').value = costPrice;
+    document.getElementById('edit_sell_price').value = sellPrice;
+    document.getElementById('edit_remark').value = remark || '';
+
+    editModal = new bootstrap.Modal(document.getElementById('editModal'));
+    editModal.show();
+}
+
+function submitEdit() {
+    const form = document.getElementById('editForm');
+    const productId = document.getElementById('edit_product_id').value;
+    form.action = '/products/edit/' + productId;
+    form.submit();
+}
+</script>
+{% endblock %}

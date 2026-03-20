@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h2>
+            <i class="fas fa-chart-pie me-2"></i>系统概览
+        </h2>
+    </div>
+</div>
+
+<!-- 数据卡片 -->
+<div class="row g-4 mb-5">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card stat-card-blue">
+            <i class="fas fa-box stat-icon"></i>
+            <div class="stat-label">总商品数</div>
+            <div class="stat-number">{{ stats.total_products }}</div>
+            <div class="small opacity-75">商品种类总数</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card stat-card-green">
+            <i class="fas fa-money-bill-wave stat-icon"></i>
+            <div class="stat-label">库存总价值</div>
+            <div class="stat-number">¥{{ stats.total_stock_value }}</div>
+            <div class="small opacity-75">当前库存按成本价计算</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card stat-card-orange">
+            <i class="fas fa-arrow-circle-down stat-icon"></i>
+            <div class="stat-label">今日入库金额</div>
+            <div class="stat-number">¥{{ stats.today_inbound }}</div>
+            <div class="small opacity-75">今日累计入库总金额</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card stat-card-purple">
+            <i class="fas fa-arrow-circle-up stat-icon"></i>
+            <div class="stat-label">今日出库金额</div>
+            <div class="stat-number">¥{{ stats.today_outbound }}</div>
+            <div class="small opacity-75">今日累计出库总金额</div>
+        </div>
+    </div>
+</div>
+
+<!-- 最近入出库记录 -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-history me-2"></i>最近入出库记录
+        </div>
+        <span class="badge bg-secondary">显示最近10条</span>
+    </div>
+    <div class="card-body">
+        {% if recent_records %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-exchange-alt me-2"></i>类型</th>
+                            <th><i class="fas fa-box me-2"></i>商品名称</th>
+                            <th><i class="fas fa-hashtag me-2"></i>数量</th>
+                            <th><i class="fas fa-tag me-2"></i>单价</th>
+                            <th><i class="fas fa-yen-sign me-2"></i>总金额</th>
+                            <th><i class="fas fa-clock me-2"></i>时间</th>
+                            <th><i class="fas fa-comment me-2"></i>备注</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_records %}
+                            <tr>
+                                <td>
+                                    {% if record.type == '入库' %}
+                                        <span class="badge badge-inbound">
+                                            <i class="fas fa-arrow-down me-1"></i>入库
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-outbound">
+                                            <i class="fas fa-arrow-up me-1"></i>出库
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ record.product_name }}</strong></td>
+                                <td>{{ record.quantity }}</td>
+                                <td>¥{{ record.unit_price }}</td>
+                                <td><strong class="text-primary">¥{{ record.total_amount }}</strong></td>
+                                <td><small class="text-muted">{{ record.created_at }}</small></td>
+                                <td>{{ record.remark or '-' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                <p class="mb-0 text-muted">暂无入出库记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 快捷操作 -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-rocket me-2"></i>快捷操作
+    </div>
+    <div class="card-body">
+        <div class="d-flex gap-3 flex-wrap justify-content-center">
+            <a href="/products" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus-circle me-2"></i>添加商品
+            </a>
+            <a href="/inbound" class="btn btn-success btn-lg">
+                <i class="fas fa-dolly me-2"></i>新增入库
+            </a>
+            <a href="/outbound" class="btn btn-danger btn-lg">
+                <i class="fas fa-truck me-2"></i>新增出库
+            </a>
+            <a href="/inventory" class="btn btn-info btn-lg">
+                <i class="fas fa-search me-2"></i>查看库存
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/inventory"><i class="fas fa-warehouse me-2"></i>库存明细</a></li>
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- 商品信息卡片 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-box me-2"></i>商品信息
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label text-muted">商品名称</label>
+                <h4>{{ product.name }}</h4>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label text-muted">规格</label>
+                <h5>{{ product.spec or '-' }}</h5>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label text-muted">单位</label>
+                <h5>{{ product.unit or '-' }}</h5>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label text-muted">成本价</label>
+                <h5>¥{{ product.cost_price }}</h5>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label text-muted">售价</label>
+                <h5>¥{{ product.sell_price }}</h5>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label text-muted">当前库存</label>
+                <h5>
+                    <span class="badge {% if product.stock == 0 %}bg-danger{% elif product.stock < 10 %}bg-warning{% else %}bg-success{% endif %}">
+                        {{ product.stock }}
+                    </span>
+                </h5>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label text-muted">库存总价值</label>
+                <h5 class="text-primary">¥{{ "%.2f"|format(product.stock * product.cost_price) }}</h5>
+            </div>
+            {% if product.remark %}
+            <div class="col-md-12">
+                <label class="form-label text-muted">备注</label>
+                <p>{{ product.remark }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 入库流水 -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-arrow-circle-down me-2"></i>入库流水记录
+        </div>
+        <span class="badge bg-success">{{ inbound_records|length }} 条记录</span>
+    </div>
+    <div class="card-body">
+        {% if inbound_records %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-plus-circle me-2"></i>入库数量</th>
+                            <th><i class="fas fa-tag me-2"></i>单价</th>
+                            <th><i class="fas fa-yen-sign me-2"></i>总金额</th>
+                            <th><i class="fas fa-comment me-2"></i>备注</th>
+                            <th><i class="fas fa-clock me-2"></i>入库时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in inbound_records %}
+                            <tr>
+                                <td>{{ record.id }}</td>
+                                <td>
+                                    <span class="badge badge-inbound">
+                                        <i class="fas fa-plus me-1"></i>{{ record.quantity }}
+                                    </span>
+                                </td>
+                                <td>¥{{ record.unit_price }}</td>
+                                <td><strong class="text-success">¥{{ record.total_amount }}</strong></td>
+                                <td>{{ record.remark or '-' }}</td>
+                                <td><small class="text-muted">{{ record.created_at }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-inbox fa-3x text-muted mb-2"></i>
+                <p class="mb-0 text-muted">暂无入库记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 出库流水 -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-arrow-circle-up me-2"></i>出库流水记录
+        </div>
+        <span class="badge bg-danger">{{ outbound_records|length }} 条记录</span>
+    </div>
+    <div class="card-body">
+        {% if outbound_records %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-minus-circle me-2"></i>出库数量</th>
+                            <th><i class="fas fa-tag me-2"></i>单价</th>
+                            <th><i class="fas fa-yen-sign me-2"></i>总金额</th>
+                            <th><i class="fas fa-comment me-2"></i>备注</th>
+                            <th><i class="fas fa-clock me-2"></i>出库时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in outbound_records %}
+                            <tr>
+                                <td>{{ record.id }}</td>
+                                <td>
+                                    <span class="badge badge-outbound">
+                                        <i class="fas fa-minus me-1"></i>{{ record.quantity }}
+                                    </span>
+                                </td>
+                                <td>¥{{ record.unit_price }}</td>
+                                <td><strong class="text-danger">¥{{ record.total_amount }}</strong></td>
+                                <td>{{ record.remark or '-' }}</td>
+                                <td><small class="text-muted">{{ record.created_at }}</small></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-inbox fa-3x text-muted mb-2"></i>
+                <p class="mb-0 text-muted">暂无出库记录</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="/inventory" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>返回库存列表
+    </a>
+</div>
+{% endblock %}
